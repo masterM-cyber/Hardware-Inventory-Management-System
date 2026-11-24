@@ -1,0 +1,66 @@
+{% extends "main.html" %}
+
+{% block head %}
+<style>
+    body{
+        background-color: #676279;
+    }
+    .title{
+        text-align: center;
+        font-size: 30px;
+        margin-top: 5%;
+    }
+    #span1{
+        color:#171324;
+    }
+    #span2{
+        color:white;
+    }
+    div{
+        background-color: #2B2738;
+        color:white;
+        margin:10% 40% 10% 40%;
+        padding:10px 10px 10px  10px;
+        text-align: center ;
+        border-radius: 15px;
+    }
+    .in-field{
+        margin: 15px 15px 15px 15px;
+    }
+    input{
+        border-radius: 5px;
+        border:2px solid #171324;
+    }
+    .register{
+        background-color: white;
+        border-radius: 10px;
+        width: 95px;
+        border:2px solid #2B2738;
+    }
+    input::placeholder{
+        text-align:center;
+    }
+</style>
+{% blockend %}
+
+
+{% blockbody %}
+<div> 
+    <form>
+        <h2> Sign in </h2>
+        <div class="in-field">
+        <label>Store:</label><br>
+        <input type="text" id="store" placeholder="Enter Store Name" required>
+        </div>
+        <div class="in-field">
+        <label>Email:</label><br>
+        <input type="email" id="email" placeholder="Enter your Email" required>
+        </div>
+        <div class="in-field">
+        <label>Password:</label>
+        <input type="password" id="password" placeholder="Enter Password" required>
+        </div>
+        <button class="register" type="submit">Submit</button>
+    </form>
+</div>
+{% blockend %}

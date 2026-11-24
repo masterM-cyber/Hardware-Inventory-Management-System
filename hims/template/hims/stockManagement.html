@@ -1,0 +1,92 @@
+{% extends "main.html" %}
+
+{% block head %}
+<style>
+    body{
+        background-color:3AAFa9;
+        color:white;
+        text-align: center;
+    }
+    h2{
+        align-items: center;
+    }
+    hr{
+        border:3px solid black;
+        border-radius: 6px;
+    }
+    .mainBlock{
+        background-color: azure;
+        border: 2px solid black;
+        margin:0px 20% 0 20%;
+        padding: 10px;
+        border-radius:12px;
+    }
+
+    .searchBar{
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 10px;
+        border: 1px solid black;
+        margin-bottom: 4px;
+        border-radius: 12px;
+    }
+    .featureBar{
+        display: flex;
+        justify-content: center;
+        padding: 10px; 
+        border:1px solid black;
+        border-radius:12px;
+               
+    }
+    #lowStock{
+        margin-right: 40px;
+        background-color: black;
+        color:white;
+        border-radius: 8px;
+        border:2px solid black;
+        width:20%;
+    }
+    #addStock{
+        margin-left: 40px;
+        background-color: black;
+        color:white;
+        border-radius: 8px;
+        border:2px solid black;
+        width:20%;
+
+    }
+    .searchBar input{
+        margin-right: 30px;
+        border:2px solid black;
+        border-radius: 8px;
+        width:60%;
+    }
+    .searchBar button{
+        background-color: black;
+        color:white;
+        border:2px solid black;
+        border-radius: 8px;
+        width:10%;
+    }
+</style>
+{% blockend %}
+
+
+{% blockbody %}
+
+<h2>Stock Management</h2>
+
+<div class="mainblock">
+    <div class="searchBar">
+        <input type="text" placeholder="Search product ....">
+        <button onclick="">Search</button>
+    </div>
+    
+    <div class="featureBar">
+        <button id="lowStock" onclick="">View low Stock</button>
+        <button id="addStock" onclick="">Add Stock</button>
+    </div>
+    <hr>
+</div>
+{% blockend %}

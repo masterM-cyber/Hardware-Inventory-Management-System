@@ -1,0 +1,84 @@
+{% extends "main.html" %}
+
+{% block head %}
+<style>
+    body{
+        text-align: center;
+        background-color:3AAFa9;
+        color:white;
+    }
+    .billing{
+        border:2px solid black;
+        border-radius: 6px;
+        padding: 10px;
+        background-color: white;
+        color:black;
+        margin-left: 20%;
+        margin-right: 20%;
+        text-align:  left;
+
+    }
+    .billing input{
+        margin-bottom: 12px;
+    }
+    .selectBar{
+        border:2px solid black;
+        border-radius: 6px;
+        padding:5px;
+        margin-bottom: 10px;
+        background: white;
+        color: black;
+        margin: 0 20% 0 20%;
+    }
+    .selectBar button{
+        width:30%;
+        margin-left: 15;
+        margin-right: 15%;
+    }
+</style>
+{% blockend %}
+
+
+{% blockbody %}
+<h2>Billing and Invoice</h2>
+<div class="selectBar">
+<button onclick="">Create New Bill</button>
+<button onclick="">Invoice History</button>
+</div>
+
+<div>
+    <form method="POST">
+        <div class="billing">
+    <h3>Customer Details</h3>
+    <label>Customer Name</label><br>
+    <input type="text" placeholder="Enter Customer Name"><br>
+    <label>Phone Number</label><br>
+    <input type="number" placeholder="Enter Phone Numner">
+    <hr>
+    <h3>Add Products</h3>
+    <label>Select Products</label><br>
+    <input type="text" placeholder="Select Stock Item"><br>
+    <label>Quantity</label>
+    <input type="number">
+    <label>Price</label>
+    <input type="number">
+    </form>
+    <hr>
+    <h3>INVOICE</h3>
+    <p>Invoice No: </p>
+    <p>Date:  </p>
+    <p>Customer:  </p>
+    <p>Phone:  </p>
+    <table border="1">
+        <tr>
+            <th>product</th>
+            <th>Quantity</th>
+            <th>Price</th>
+            <th>Subtotal</th>
+        </tr>
+    </table>
+    <button onclick="window.print()">Print Bill</button>
+</div>
+
+</div>
+{% blockend %}

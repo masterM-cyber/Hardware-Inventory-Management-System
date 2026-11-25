@@ -1,0 +1,64 @@
+{% extends 'hims/main.html' %}
+
+{% block body %}
+
+<style>
+    .stock-box {
+        max-width: 450px;
+        margin: 50px auto;
+        padding: 30px;
+        background: white;
+        color: #333;
+        border-radius: 12px;
+        text-align: center;
+        font-family: Arial, sans-serif;
+    }
+
+    .stock-box input {
+        padding: 10px;
+        width: 80%;
+        margin: 10px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+    }
+
+    .stock-box button {
+        background: #17252a;
+        color: white;
+        padding: 12px 25px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    .stock-box a {
+        color: #17252a;
+        text-decoration: none;
+    }
+</style>
+
+<div class="stock-box">
+
+    <h1>Add Stock</h1>
+
+    <h2>{{ product.name }}</h2>
+
+    <p>Current Stock: {{ product.quantity }}</p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">Update Stock</button>
+
+    </form>
+
+    <br>
+
+    <a href="{% url 'stock' %}">Back to Stock</a>
+
+</div>
+
+{% endblock %}

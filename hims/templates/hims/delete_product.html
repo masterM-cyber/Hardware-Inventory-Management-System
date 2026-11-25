@@ -1,0 +1,102 @@
+{% extends "hims/main.html" %}
+
+{% block head %}
+
+<style>
+    body {
+        background-color: #3AAFA9;
+        font-family: Arial, sans-serif;
+    }
+
+    .container {
+        max-width: 500px;
+        margin: 80px auto;
+        padding: 35px;
+        background: white;
+        border-radius: 12px;
+        text-align: center;
+    }
+
+    h1 {
+        color: #C0392B;
+    }
+
+    p {
+        color: #17252A;
+        line-height: 1.6;
+    }
+
+    .error {
+        background-color: #FDECEC;
+        color: #C0392B;
+        padding: 15px;
+        border: 1px solid #E6B0AA;
+        border-radius: 6px;
+        margin: 20px 0;
+    }
+
+    button, .btn {
+        display: inline-block;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 6px;
+        color: white;
+        text-decoration: none;
+        cursor: pointer;
+        margin: 5px;
+    }
+
+    .delete-btn {
+        background-color: #C0392B;
+    }
+
+    .btn {
+        background-color: #17252A;
+    }
+</style>
+
+{% endblock %}
+
+{% block body %}
+
+<div class="container">
+
+    <h1>Delete Product</h1>
+
+    {% if error %}
+
+        <div class="error">
+            {{ error }}
+        </div>
+
+        <a class="btn" href="{% url 'stock' %}">
+            Back to Stock
+        </a>
+
+    {% else %}
+
+        <p>Are you sure you want to delete</p>
+
+        <h2>{{ product.name }}?</h2>
+
+        <p>This action cannot be undone.</p>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <button type="submit" class="delete-btn">
+                Confirm Delete
+            </button>
+
+            <a class="btn" href="{% url 'stock' %}">
+                Cancel
+            </a>
+
+        </form>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

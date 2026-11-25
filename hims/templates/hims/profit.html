@@ -1,0 +1,324 @@
+{% extends "hims/main.html" %}
+
+{% block head %}
+<style>
+    body {
+        background-color: #3AAFA9;
+        font-family: Arial, sans-serif;
+    }
+
+    h1 {
+        text-align: center;
+        color: white;
+        margin-top: 30px;
+    }
+
+    .subtitle {
+        text-align: center;
+        color: #17252A;
+    }
+
+    .container {
+        width: 85%;
+        margin: 30px auto;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    .card {
+        background-color: white;
+        padding: 25px;
+        border-radius: 12px;
+        border: 2px solid #17252A;
+        text-align: center;
+    }
+
+    .card h2 {
+        color: #17252A;
+        font-size: 22px;
+    }
+
+    .amount {
+        font-size: 32px;
+        font-weight: bold;
+        color: #17252A;
+    }
+
+    .positive {
+        color: green;
+    }
+
+    .negative {
+        color: red;
+    }
+
+    .back {
+        text-align: center;
+        margin: 30px;
+    }
+
+    .btn {
+        display: inline-block;
+        background-color: #17252A;
+        color: white;
+        padding: 12px 25px;
+        border-radius: 8px;
+        text-decoration: none;
+        margin: 5px;
+    }
+
+    .btn:hover {
+        background-color: #287D7A;
+    }
+
+    @media (max-width: 600px) {
+        .container {
+            grid-template-columns: 1fr;
+        }
+    }
+.profit-filters {
+    max-width: 900px;
+    width: 90%;
+    margin: 25px auto;
+    padding: 25px;
+    background-color: white;
+    border-radius: 12px;
+    box-sizing: border-box;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.filter-heading {
+    text-align: center;
+    color: #17252A;
+    font-size: 20px;
+    margin: 0 0 20px;
+}
+
+.period-buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.period-btn {
+    background-color: #17252A;
+    color: white;
+    padding: 12px 25px;
+    border-radius: 6px;
+    text-decoration: none;
+    text-align: center;
+    transition: 0.2s;
+}
+
+.period-btn.active,
+.period-btn:hover {
+    background-color: #287D7A;
+}
+
+.date-form {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding-top: 20px;
+    border-top: 1px solid #ddd;
+}
+
+.date-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.date-group label {
+    font-weight: bold;
+    color: #17252A;
+    text-align: left;
+}
+
+.date-group input {
+    width: 180px;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.filter-btn {
+    background-color: #17252A;
+    color: white;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.filter-btn:hover {
+    background-color: #287D7A;
+}
+
+.filter-error {
+    color: #C0392B;
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+
+    .date-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .date-group input {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}
+
+{% block body %}
+
+<h1>Profit Analysis</h1>
+<div class="profit-filters">
+    <h2 class="filter-heading">
+    Select Reporting Period
+</h2>
+
+    <div class="period-buttons">
+
+        <a href="?period=all"
+           class="period-btn {% if period == 'all' %}active{% endif %}">
+            All Time
+        </a>
+
+        <a href="?period=today"
+           class="period-btn {% if period == 'today' %}active{% endif %}">
+            Today
+        </a>
+
+        <a href="?period=month"
+           class="period-btn {% if period == 'month' %}active{% endif %}">
+            This Month
+        </a>
+
+    </div>
+
+    <form method="GET" class="date-form">
+
+        <input type="hidden"
+               name="period"
+               value="custom">
+
+        <div class="date-group">
+
+            <label for="from_date">From Date</label>
+
+            <input type="date"
+                   id="from_date"
+                   name="from_date"
+                   value="{{ from_date }}"
+                   required>
+
+        </div>
+
+        <div class="date-group">
+
+            <label for="to_date">To Date</label>
+
+            <input type="date"
+                   id="to_date"
+                   name="to_date"
+                   value="{{ to_date }}"
+                   required>
+
+        </div>
+
+        <button type="submit" class="filter-btn">
+            Apply Filter
+        </button>
+
+    </form>
+
+    {% if error %}
+        <p class="filter-error">{{ error }}</p>
+    {% endif %}
+
+</div>
+
+<p class="subtitle">
+    Business Performance Overview
+</p>
+
+<div class="container">
+
+    <div class="card">
+        <h2>Total Revenue</h2>
+
+        <p class="amount">
+            ₹{{ total_revenue|floatformat:2 }}
+        </p>
+
+        <p>Total amount from sales</p>
+    </div>
+
+    <div class="card">
+        <h2>Total Purchase Cost</h2>
+
+        <p class="amount">
+            ₹{{ total_cost|floatformat:2 }}
+        </p>
+
+        <p>Purchase cost of sold products</p>
+    </div>
+
+    <div class="card">
+        <h2>Gross Profit</h2>
+
+        <p class="amount {% if total_profit < 0 %}negative{% else %}positive{% endif %}">
+            ₹{{ total_profit|floatformat:2 }}
+        </p>
+
+        <p>Revenue minus purchase cost</p>
+    </div>
+
+    <div class="card">
+        <h2>Total Transactions</h2>
+
+        <p class="amount">
+            {{ total_sales }}
+        </p>
+
+        <p>Number of completed sales</p>
+    </div>
+
+    <div class="card">
+        <h2>Total Units Sold</h2>
+
+        <p class="amount">
+            {{ total_units }}
+        </p>
+
+        <p>Total quantity of products sold</p>
+    </div>
+
+</div>
+
+<div class="back">
+
+    <a class="btn" href="{% url 'invoice_history' %}">
+        Invoice History
+    </a>
+
+    <a class="btn" href="{% url 'dashboard' %}">
+        Dashboard
+    </a>
+
+</div>
+
+{% endblock %}

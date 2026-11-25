@@ -1,0 +1,392 @@
+{% extends "hims/main.html" %}
+
+{% block head %}
+<style>
+    body {
+        background-color: #3AAFA9;
+        font-family: Arial, sans-serif;
+    }
+
+    .container {
+        max-width: 950px;
+        margin: 40px auto;
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+    }
+
+    h1 {
+        text-align: center;
+        color: #17252A;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+    }
+
+    th, td {
+        padding: 12px;
+        border: 1px solid #ccc;
+        text-align: center;
+    }
+
+    th {
+        background-color: #17252A;
+        color: white;
+    }
+
+    select, input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        box-sizing: border-box;
+    }
+
+    button, .btn {
+        display: inline-block;
+        background-color: #17252A;
+        color: white;
+        padding: 12px 18px;
+        border: none;
+        border-radius: 6px;
+        text-decoration: none;
+        cursor: pointer;
+        margin: 5px;
+    }
+
+    .add-btn {
+        background-color: #287D7A;
+    }
+
+    .remove-btn {
+        background-color: #C0392B;
+    }
+
+    .total {
+        text-align: right;
+        font-size: 26px;
+        font-weight: bold;
+        color: green;
+        margin: 25px 0;
+    }
+
+    .errorlist, .error {
+        color: red;
+    }
+
+    button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+
+<div class="container">
+
+    <h1>Generate Bill</h1>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {{ formset.management_form }}
+
+        {{ formset.non_form_errors }}
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Available Stock</th>
+                        <th>Unit Price</th>
+                        <th>Amount</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="product-rows">
+
+                    {% for form in formset %}
+
+                    <tr class="product-row">
+
+                        <td>
+                            {{ form.product }}
+                            {{ form.product.errors }}
+                        </td>
+
+                        <td>
+                            {{ form.quantity }}
+                            {{ form.quantity.errors }}
+                            {{ form.non_field_errors }}
+                        </td>
+
+                        <td class="stock">—</td>
+
+                        <td class="price">₹0.00</td>
+
+                        <td class="amount">₹0.00</td>
+
+                        <td>
+                            <button type="button"
+                                    class="remove-btn">
+                                Remove
+                            </button>
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <button type="button"
+                class="add-btn"
+                id="add-product">
+            + Add Product
+        </button>
+
+        <p id="warning" class="error"></p>
+
+        <div class="total">
+            Grand Total:
+            <span id="grand-total">₹0.00</span>
+        </div>
+
+        <button type="submit" id="confirm-sale">
+            Confirm Sale
+        </button>
+
+        <a class="btn" href="{% url 'dashboard' %}">
+            Cancel
+        </a>
+
+        <a class="btn" href="{% url 'invoice_history' %}">
+            Invoice History
+        </a>
+
+    </form>
+
+</div>
+
+<template id="empty-form">
+
+    <tr class="product-row">
+
+        <td>{{ formset.empty_form.product }}</td>
+
+        <td>{{ formset.empty_form.quantity }}</td>
+
+        <td class="stock">—</td>
+
+        <td class="price">₹0.00</td>
+
+        <td class="amount">₹0.00</td>
+
+        <td>
+            <button type="button" class="remove-btn">
+                Remove
+            </button>
+        </td>
+
+    </tr>
+
+</template>
+
+{{ product_data|json_script:"product-data" }}
+
+<script>
+
+    const products = JSON.parse(
+        document.getElementById("product-data").textContent
+    );
+
+    const rows = document.getElementById("product-rows");
+
+    const totalForms = document.getElementById("id_form-TOTAL_FORMS");
+
+    const grandTotal = document.getElementById("grand-total");
+
+    const confirmButton = document.getElementById("confirm-sale");
+
+    const warning = document.getElementById("warning");
+
+    const addButton = document.getElementById("add-product");
+
+
+    function updateBill() {
+
+        let total = 0;
+        let valid = true;
+        let message = "";
+
+        const usedStock = {};
+
+        const productRows = rows.querySelectorAll(".product-row");
+
+        productRows.forEach(row => {
+
+            const productId = row.querySelector("select").value;
+
+            const quantity = Number(
+                row.querySelector('input[type="number"]').value
+            );
+
+            const product = products[productId];
+
+            const stockCell = row.querySelector(".stock");
+            const priceCell = row.querySelector(".price");
+            const amountCell = row.querySelector(".amount");
+
+            stockCell.textContent = "—";
+            priceCell.textContent = "₹0.00";
+            amountCell.textContent = "₹0.00";
+
+            if (!product) {
+                valid = false;
+                return;
+            }
+
+            const price = Number(product.price);
+
+            stockCell.textContent = product.stock;
+            priceCell.textContent = "₹" + price.toFixed(2);
+
+            if (!Number.isInteger(quantity) || quantity < 1) {
+                valid = false;
+                message = "Enter a valid quantity.";
+                return;
+            }
+
+            usedStock[productId] =
+                (usedStock[productId] || 0) + quantity;
+
+            if (usedStock[productId] > product.stock) {
+                valid = false;
+                message = "Insufficient stock available!";
+            }
+
+            const amount = price * quantity;
+
+            amountCell.textContent = "₹" + amount.toFixed(2);
+
+            total += amount;
+
+        });
+
+        grandTotal.textContent = "₹" + total.toFixed(2);
+
+        warning.textContent = message;
+
+        confirmButton.disabled =
+            !valid || productRows.length === 0;
+
+        addButton.disabled = productRows.length >= 20;
+
+        rows.querySelectorAll(".remove-btn").forEach(button => {
+            button.disabled = productRows.length <= 1;
+        });
+
+    }
+
+
+    function reindexForms() {
+
+        const productRows = rows.querySelectorAll(".product-row");
+
+        productRows.forEach((row, index) => {
+
+            row.querySelectorAll("input, select").forEach(field => {
+
+                field.name = field.name.replace(
+                    /form-\d+-/,
+                    "form-" + index + "-"
+                );
+
+                field.id = field.id.replace(
+                    /form-\d+-/,
+                    "form-" + index + "-"
+                );
+
+            });
+
+        });
+
+        totalForms.value = productRows.length;
+
+    }
+
+
+    addButton.addEventListener("click", function () {
+
+        const index = rows.querySelectorAll(".product-row").length;
+
+        if (index >= 20) {
+            return;
+        }
+
+        const template = document.getElementById("empty-form");
+
+        const newRow = template.innerHTML.replace(
+            /__prefix__/g,
+            index
+        );
+
+        rows.insertAdjacentHTML("beforeend", newRow);
+
+        reindexForms();
+
+        updateBill();
+
+    });
+
+
+    rows.addEventListener("click", function (event) {
+
+        if (event.target.classList.contains("remove-btn")) {
+
+            if (rows.querySelectorAll(".product-row").length > 1) {
+
+                event.target.closest(".product-row").remove();
+
+                reindexForms();
+
+                updateBill();
+
+            }
+
+        }
+
+    });
+
+
+    rows.addEventListener("change", updateBill);
+
+    rows.addEventListener("input", updateBill);
+
+    updateBill();
+
+</script>
+
+{% endblock %}

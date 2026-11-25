@@ -1,0 +1,189 @@
+{% extends "hims/main.html" %}
+
+{% block head %}
+
+<style>
+    body {
+        background-color: #3AAFA9;
+        font-family: Arial, sans-serif;
+    }
+
+    .invoice {
+        max-width: 800px;
+        margin: 40px auto;
+        padding: 35px;
+        background: white;
+        border-radius: 12px;
+    }
+
+    h1, h2 {
+        text-align: center;
+        color: #17252A;
+    }
+
+    .details {
+        margin: 25px 0;
+        line-height: 1.8;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 25px 0;
+    }
+
+    th, td {
+        padding: 12px;
+        border: 1px solid #ccc;
+        text-align: center;
+    }
+
+    th {
+        background-color: #17252A;
+        color: white;
+    }
+
+    .total {
+        text-align: right;
+        font-size: 25px;
+        font-weight: bold;
+        color: green;
+    }
+
+    .thank-you {
+        text-align: center;
+        margin-top: 35px;
+        color: #555;
+    }
+
+    .actions {
+        text-align: center;
+        margin-top: 25px;
+    }
+
+    button, .btn {
+        display: inline-block;
+        padding: 12px 20px;
+        background-color: #17252A;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        text-decoration: none;
+        cursor: pointer;
+        margin: 5px;
+    }
+
+    @media print {
+
+        body {
+            background: white;
+        }
+
+        .invoice {
+            margin: 0;
+            padding: 10px;
+        }
+
+        .actions {
+            display: none;
+        }
+
+        th {
+            background: white;
+            color: black;
+        }
+    }
+</style>
+
+{% endblock %}
+
+{% block body %}
+
+<div class="invoice">
+
+    <h1>{{ request.user.first_name|default:"Hardware Store" }}</h1>
+
+    <h2>Sales Invoice</h2>
+
+    <hr>
+
+    <div class="details">
+
+        <strong>Invoice Number:</strong>
+        #{{ invoice.id }}
+
+        <br>
+
+        <strong>Date:</strong>
+        {{ invoice.created_at|date:"d M Y" }}
+
+        <br>
+
+        <strong>Time:</strong>
+        {{ invoice.created_at|date:"h:i A" }}
+
+    </div>
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Sl. No.</th>
+                <th>Product</th>
+                <th>Quantity</th>
+                <th>Unit Price</th>
+                <th>Amount</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for item in items %}
+
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ item.product.name }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>₹{{ item.selling_price|floatformat:2 }}</td>
+                <td>₹{{ item.total_amount|floatformat:2 }}</td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    <p class="total">
+        Grand Total: ₹{{ invoice.total_amount|floatformat:2 }}
+    </p>
+
+    <hr>
+
+    <p class="thank-you">
+        Thank you for your purchase!
+    </p>
+
+    <div class="actions">
+
+        <button onclick="window.print()">
+            Print Invoice
+        </button>
+
+        <a class="btn" href="{% url 'billing' %}">
+            New Bill
+        </a>
+
+        <a class="btn" href="{% url 'invoice_history' %}">
+            Invoice History
+        </a>
+
+        <a class="btn" href="{% url 'dashboard' %}">
+            Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

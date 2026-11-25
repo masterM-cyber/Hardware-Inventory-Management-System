@@ -1,0 +1,116 @@
+{% extends "hims/main.html" %}
+
+{% block head %}
+<style>
+    body {
+        background-color: #676279;
+    }
+
+    .title {
+        text-align: center;
+        font-size: 30px;
+        margin-top: 5%;
+    }
+
+    #span1 {
+        color: #171324;
+    }
+
+    #span2 {
+        color: white;
+    }
+
+    .login-box {
+        background-color: #2B2738;
+        color: white;
+        width: 300px;
+        max-width: 85%;
+        margin: 40px auto;
+        padding: 25px;
+        text-align: center;
+        border-radius: 15px;
+    }
+
+    .in-field {
+        margin: 15px;
+    }
+
+    input {
+        border-radius: 5px;
+        border: 2px solid #171324;
+        padding: 8px;
+        margin-top: 5px;
+        width: 90%;
+    }
+
+    .login {
+        background-color: white;
+        padding: 8px;
+        border-radius: 10px;
+        width: 95px;
+        border: 2px solid #2B2738;
+        cursor: pointer;
+    }
+
+    .register {
+        background-color: #52B2BF;
+        padding: 8px;
+        border-radius: 15px;
+        width: 95px;
+        border: 2px solid #2B2738;
+        cursor: pointer;
+    }
+
+    input::placeholder {
+        text-align: center;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+
+<h3 class="title">
+    <span id="span1">
+        Engineered to handle <br> all your
+    </span>
+    <br>
+    <span id="span2">
+        <b>inventory needs</b>
+    </span>
+</h3>
+
+<div class="login-box">
+    <form method="POST">
+        {% csrf_token %}
+
+        <h2>Login</h2>
+        {% if error %}
+    <p style="color: #ff9999;">
+        {{ error }}
+    </p>
+{% endif %}
+
+        <div class="in-field">
+            <label>Email:</label><br>
+            <input type="email" name="email"
+                   placeholder="Enter your Email" required>
+        </div>
+
+        <div class="in-field">
+            <label>Password:</label><br>
+            <input type="password" name="password"
+                   placeholder="Enter Password" required>
+        </div>
+
+        <button class="login" type="submit">
+            Login
+        </button>
+
+      <button class="register" type="button"
+        onclick="window.location.href='{% url 'register' %}'">
+    Register
+</button>
+    </form>
+</div>
+
+{% endblock %}

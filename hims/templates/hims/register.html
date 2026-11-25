@@ -1,0 +1,83 @@
+{% extends "hims/main.html" %}
+
+{% block head %}
+<style>
+    body {
+        background-color: #676279;
+    }
+
+    .register-box {
+        background-color: #2B2738;
+        color: white;
+        width: 320px;
+        max-width: 85%;
+        margin: 60px auto;
+        padding: 25px;
+        border-radius: 15px;
+        text-align: center;
+    }
+
+    input {
+        width: 90%;
+        padding: 10px;
+        margin: 8px 0 15px;
+        border-radius: 5px;
+        border: none;
+    }
+
+    button {
+        background-color: #52B2BF;
+        padding: 10px 25px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    a {
+        color: white;
+    }
+
+    .error {
+        color: #ff9999;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+
+<div class="register-box">
+
+    <h2>Create Account</h2>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label>Store Name</label>
+        <input type="text" name="store_name"
+               placeholder="Enter store name" required>
+
+        <label>Email</label>
+        <input type="email" name="email"
+               placeholder="Enter email" required>
+
+        <label>Password</label>
+        <input type="password" name="password"
+               placeholder="Enter password" required>
+
+        <label>Confirm Password</label>
+        <input type="password" name="confirm_password"
+               placeholder="Confirm password" required>
+
+        <button type="submit">Register</button>
+    </form>
+
+    <p>Already have an account?</p>
+    <a href="{% url 'login' %}">Back to Login</a>
+
+</div>
+
+{% endblock %}

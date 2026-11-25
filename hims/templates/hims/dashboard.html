@@ -1,0 +1,128 @@
+{% extends "hims/main.html" %}
+{% load static %}
+
+{% block head %}
+<style>
+    body {
+        background-color: #3AAFA9;
+        font-family: Arial, sans-serif;
+    }
+
+    .dashtitle {
+        text-align: center;
+        font-size: 30px;
+        color: white;
+    }
+
+    .welcome {
+        text-align: center;
+        color: #17252A;
+    }
+
+    .dash {
+        display: flex;
+        align-items: center;
+        gap: 25px;
+        padding: 15px;
+        border: 3px solid #17252A;
+        width: 80%;
+        background-color: #BDEDFD;
+        border-radius: 12px;
+        margin: 15px auto;
+        box-sizing: border-box;
+    }
+
+    img {
+        width: 100px;
+        height: 100px;
+        object-fit: contain;
+    }
+
+    .logout {
+        text-align: right;
+        margin: 20px;
+    }
+
+    button {
+        background-color: #17252A;
+        color: white;
+        padding: 10px 25px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+
+<div class="logout">
+    <form method="POST" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit">Logout</button>
+    </form>
+</div>
+
+<h1 class="dashtitle">
+    Hardware Inventory Management System
+</h1>
+
+<h2 class="welcome">
+    Welcome, {{ request.user.first_name }}
+</h2>
+
+<a href="{% url 'stock' %}"
+   class="dash"
+   style="text-decoration: none; color: inherit;">
+
+    <img src="{% static 'hims/images/stockManagement.jpeg' %}"
+         alt="Stock Management">
+
+    <div>
+        <h2>Stock Management</h2>
+        <p>View Products, Edit Prices and Add Stock</p>
+    </div>
+
+</a>
+
+<a href="{% url 'low_stock' %}"
+   class="dash"
+   style="text-decoration: none; color: inherit;">
+
+    <img src="{% static 'hims/images/lowstock.png' %}"
+         alt="Low Stock">
+
+    <div>
+        <h2>Low Stock Monitoring</h2>
+        <p>View Low Stock Products and Reorder</p>
+    </div>
+
+</a>
+<a href="{% url 'billing' %}"
+   class="dash"
+   style="text-decoration: none; color: inherit;">
+
+    <img src="{% static 'hims/images/billing.png' %}"
+         alt="Billing">
+
+    <div>
+        <h2>Billing & Invoice</h2>
+        <p>Generate Bills and View Invoice History</p>
+    </div>
+
+</a>
+<a href="{% url 'profit' %}"
+   class="dash"
+   style="text-decoration: none; color: inherit;">
+
+    <img src="{% static 'hims/images/profit.jpg' %}"
+         alt="Profit Analysis">
+
+    <div>
+        <h2>Profit Analysis</h2>
+        <p>Track Revenue, Purchase Cost and Profit</p>
+    </div>
+
+</a>
+
+{% endblock %}

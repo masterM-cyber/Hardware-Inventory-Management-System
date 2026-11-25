@@ -1,0 +1,76 @@
+{% extends "hims/main.html" %}
+
+{% block head %}
+<style>
+    body {
+        background-color: #3AAFA9;
+        font-family: Arial, sans-serif;
+    }
+
+    .container {
+        max-width: 450px;
+        margin: 40px auto;
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+    }
+
+    h1 {
+        text-align: center;
+        color: #17252A;
+    }
+
+    label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+
+    input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        box-sizing: border-box;
+    }
+
+    button, .back {
+        display: inline-block;
+        padding: 12px 20px;
+        background: #17252A;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .errorlist {
+        color: red;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+
+<div class="container">
+
+    <h1>Add Product</h1>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">Save Product</button>
+
+        <a class="back" href="{% url 'stock' %}">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}

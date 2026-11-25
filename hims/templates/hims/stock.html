@@ -1,0 +1,154 @@
+{% extends "hims/main.html" %}
+
+{% block head %}
+<style>
+    body {
+        background-color: #3AAFA9;
+        font-family: Arial, sans-serif;
+        margin: 25px;
+    }
+
+    h1 {
+        text-align: center;
+        color: white;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: white;
+        margin-top: 25px;
+    }
+
+    th, td {
+        border: 1px solid #cccccc;
+        padding: 12px;
+        text-align: center;
+    }
+
+    th {
+        background-color: #17252A;
+        color: white;
+    }
+
+    .low-stock {
+        background-color: #ffcccc;
+    }
+
+    .available {
+        color: green;
+        font-weight: bold;
+    }
+
+    .low {
+        color: red;
+        font-weight: bold;
+    }
+
+    .back {
+        display: inline-block;
+        background-color: #17252A;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 6px;
+        text-decoration: none;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+
+<a class="back" href="{% url 'dashboard' %}">
+    Back to Dashboard
+</a>
+
+<h1>Stock Management</h1>
+<a class="back" href="{% url 'add_product' %}">
+    + Add Product
+</a>
+<form method="GET" style="text-align: center;">
+
+    <input type="text"
+           name="search"
+           value="{{ search }}"
+           placeholder="Search product or category"
+           style="padding: 10px; width: 280px;
+                  border: none; border-radius: 5px;">
+
+    <button type="submit"
+            style="padding: 10px 20px;
+                   background: #17252A;
+                   color: white;
+                   border: none;
+                   border-radius: 5px;">
+        Search
+    </button>
+
+    <a class="back" href="{% url 'stock' %}">
+        Clear
+    </a>
+
+</form>
+
+<table>
+    <tr>
+        <th>ID</th>
+        <th>Product Name</th>
+        <th>Category</th>
+        <th>Purchase Price</th>
+        <th>Selling Price</th>
+        <th>Quantity</th>
+        <th>Status</th>
+        <th>Actions</th>
+    </tr>
+
+    {% for product in products %}
+
+    <tr class="{% if product.quantity <= product.minimum_stock %}low-stock{% endif %}">
+
+        <td>{{ product.id }}</td>
+        <td>{{ product.name }}</td>
+        <td>{{ product.category }}</td>
+        <td>₹{{ product.purchase_price }}</td>
+        <td>₹{{ product.selling_price }}</td>
+        <td>{{ product.quantity }}</td>
+
+        <td>
+            {% if product.quantity <= product.minimum_stock %}
+                <span class="low">Low Stock</span>
+            {% else %}
+                <span class="available">Available</span>
+                       {% endif %}
+        </td>
+<td>
+    <a class="back"
+       href="{% url 'edit_product' product.id %}">
+        Edit
+    </a>
+
+    <a class="back"
+       href="{% url 'add_stock' product.id %}">
+        + Stock
+    </a>
+    <a href="{% url 'delete_product' product.id %}"
+   style="background: #dc3545; color: white;
+          padding: 8px 12px; border-radius: 5px;
+          text-decoration: none;
+          display: inline-block; margin: 3px;">
+    Delete
+</a>
+</td>
+
+    </tr>
+
+    {% empty %}
+
+    <tr>
+    <td colspan="8">No products available.</td>
+    </tr>
+
+    {% endfor %}
+
+</table>
+
+{% endblock %}

@@ -79,9 +79,45 @@ def register_page(request):
         return redirect('login')
 
     return render(request, 'hims/register.html')
+
 @login_required(login_url='login')
 def dashboard_page(request):
-    return render(request, 'hims/dashboard.html')
+
+    products = Product.objects.filter(
+        owner=request.user
+    )
+
+    sales = Sale.objects.filter(
+        invoice__owner=request.user
+    )
+
+    total_products = products.count()
+
+    low_stock_count = products.filter(
+        quantity__lte=F('minimum_stock')
+    ).count()
+
+    total_revenue = sales.aggregate(
+        total=Sum('total_amount')
+    )['total'] or 0
+
+    total_profit = sales.aggregate(
+        total=Sum('profit')
+    )['total'] or 0
+
+    context = {
+        'total_products': total_products,
+        'low_stock_count': low_stock_count,
+        'total_revenue': total_revenue,
+        'total_profit': total_profit,
+    }
+
+    return render(
+        request,
+        'hims/dashboard.html',
+        context
+    )
+
 
 
 @require_POST

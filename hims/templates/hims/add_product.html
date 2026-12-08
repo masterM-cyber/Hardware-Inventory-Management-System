@@ -1,75 +1,129 @@
+
 {% extends "hims/main.html" %}
-
-{% block head %}
-<style>
-    body {
-        background-color: #3AAFA9;
-        font-family: Arial, sans-serif;
-    }
-
-    .container {
-        max-width: 450px;
-        margin: 40px auto;
-        background: white;
-        padding: 30px;
-        border-radius: 12px;
-    }
-
-    h1 {
-        text-align: center;
-        color: #17252A;
-    }
-
-    label {
-        display: block;
-        font-weight: bold;
-        margin-bottom: 5px;
-    }
-
-    input {
-        width: 100%;
-        padding: 10px;
-        border: 1px solid #ccc;
-        border-radius: 5px;
-        box-sizing: border-box;
-    }
-
-    button, .back {
-        display: inline-block;
-        padding: 12px 20px;
-        background: #17252A;
-        color: white;
-        border: none;
-        border-radius: 5px;
-        text-decoration: none;
-        cursor: pointer;
-    }
-
-    .errorlist {
-        color: red;
-    }
-</style>
-{% endblock %}
 
 {% block body %}
 
-<div class="container">
+<div class="product-form-page">
 
-    <h1>Add Product</h1>
+    <a href="{% url 'stock' %}" class="form-back-link">
+        ← Back to Stock Management
+    </a>
 
-    <form method="POST">
+    <div class="product-form-heading">
+        <h1>Add Product</h1>
+        <p>Add a new product to your store inventory.</p>
+    </div>
 
-        {% csrf_token %}
+    <div class="product-form-card">
 
-        {{ form.as_p }}
+        <div class="product-form-header">
 
-        <button type="submit">Save Product</button>
+            <div class="product-form-icon">
+                <svg width="26" height="26"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
 
-        <a class="back" href="{% url 'stock' %}">
-            Cancel
-        </a>
+                    <path d="M21 8l-9-5-9 5v8l9 5 9-5z"/>
+                    <path d="M3 8l9 5 9-5"/>
+                    <path d="M12 13v8"/>
+                    <path d="M7.5 5.5l9 5"/>
 
-    </form>
+                </svg>
+            </div>
+
+            <div>
+                <h2>Product Details</h2>
+                <p>Enter the information about your new product.</p>
+            </div>
+
+        </div>
+
+        <form method="POST" class="product-form">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="product-form-errors">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {% for hidden in form.hidden_fields %}
+                {{ hidden }}
+                {{ hidden.errors }}
+            {% endfor %}
+
+            <div class="product-form-grid">
+
+                {% for field in form.visible_fields %}
+
+                    <div class="product-form-field">
+
+                        {{ field.label_tag }}
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <small class="field-help">
+                                {{ field.help_text }}
+                            </small>
+                        {% endif %}
+
+                        {% if field.errors %}
+                            <div class="field-errors">
+                                {{ field.errors }}
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="product-form-note">
+
+                <svg width="20" height="20"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round">
+
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M12 11v5"/>
+                    <path d="M12 7h.01"/>
+
+                </svg>
+
+                <p>
+                    Minimum stock helps you identify products
+                    that need replenishment.
+                </p>
+
+            </div>
+
+            <div class="product-form-actions">
+
+                <a href="{% url 'stock' %}"
+                   class="inv-btn inv-secondary">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="inv-btn inv-primary">
+                    + Save Product
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
 
 </div>
 

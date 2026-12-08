@@ -1,194 +1,214 @@
+
 {% extends "hims/main.html" %}
-
-{% block head %}
-<style>
-    body {
-        background-color: #3AAFA9;
-        font-family: Arial, sans-serif;
-    }
-
-    .container {
-        max-width: 950px;
-        margin: 40px auto;
-        background: white;
-        padding: 30px;
-        border-radius: 12px;
-    }
-
-    h1 {
-        text-align: center;
-        color: #17252A;
-    }
-
-    table {
-        width: 100%;
-        border-collapse: collapse;
-        margin: 20px 0;
-    }
-
-    th, td {
-        padding: 12px;
-        border: 1px solid #ccc;
-        text-align: center;
-    }
-
-    th {
-        background-color: #17252A;
-        color: white;
-    }
-
-    select, input {
-        width: 100%;
-        padding: 10px;
-        border: 1px solid #ccc;
-        border-radius: 5px;
-        box-sizing: border-box;
-    }
-
-    button, .btn {
-        display: inline-block;
-        background-color: #17252A;
-        color: white;
-        padding: 12px 18px;
-        border: none;
-        border-radius: 6px;
-        text-decoration: none;
-        cursor: pointer;
-        margin: 5px;
-    }
-
-    .add-btn {
-        background-color: #287D7A;
-    }
-
-    .remove-btn {
-        background-color: #C0392B;
-    }
-
-    .total {
-        text-align: right;
-        font-size: 26px;
-        font-weight: bold;
-        color: green;
-        margin: 25px 0;
-    }
-
-    .errorlist, .error {
-        color: red;
-    }
-
-    button:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-    }
-
-    .table-wrapper {
-        overflow-x: auto;
-    }
-</style>
-{% endblock %}
 
 {% block body %}
 
-<div class="container">
+<div class="billing-page">
 
-    <h1>Generate Bill</h1>
+    <div class="billing-heading">
+
+        <div>
+            <h1>Create New Bill</h1>
+            <p>Manage customer purchases and generate invoices.</p>
+        </div>
+
+        <a href="{% url 'invoice_history' %}"
+           class="inv-btn inv-secondary">
+            Invoice History
+        </a>
+
+    </div>
 
     {% if error %}
-        <p class="error">{{ error }}</p>
+        <div class="billing-error">
+            {{ error }}
+        </div>
     {% endif %}
 
-    <form method="POST">
+    <form method="POST" class="billing-form">
 
         {% csrf_token %}
 
         {{ formset.management_form }}
 
-        {{ formset.non_form_errors }}
+        {% if formset.non_form_errors %}
+            <div class="billing-error">
+                {{ formset.non_form_errors }}
+            </div>
+        {% endif %}
 
-        <div class="table-wrapper">
+        <div class="billing-card">
 
-            <table>
+            <div class="billing-card-header">
 
-                <thead>
-                    <tr>
-                        <th>Product</th>
-                        <th>Quantity</th>
-                        <th>Available Stock</th>
-                        <th>Unit Price</th>
-                        <th>Amount</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
+                <div class="billing-icon">
 
-                <tbody id="product-rows">
+                    <svg width="25" height="25"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
 
-                    {% for form in formset %}
+                        <path d="M3 3h2l3 12h11l3-9H6"/>
+                        <circle cx="9" cy="20" r="1"/>
+                        <circle cx="19" cy="20" r="1"/>
 
-                    <tr class="product-row">
+                    </svg>
 
-                        <td>
-                            {{ form.product }}
-                            {{ form.product.errors }}
-                        </td>
+                </div>
 
-                        <td>
-                            {{ form.quantity }}
-                            {{ form.quantity.errors }}
-                            {{ form.non_field_errors }}
-                        </td>
+                <div>
+                    <h2>Billing Details</h2>
+                    <p>Select products and enter quantities.</p>
+                </div>
 
-                        <td class="stock">—</td>
+            </div>
 
-                        <td class="price">₹0.00</td>
+            <div class="billing-table-wrapper">
 
-                        <td class="amount">₹0.00</td>
+                <table class="billing-table">
 
-                        <td>
-                            <button type="button"
-                                    class="remove-btn">
-                                Remove
-                            </button>
-                        </td>
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>Available Stock</th>
+                            <th>Unit Price</th>
+                            <th>Amount</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
 
-                    </tr>
+                    <tbody id="product-rows">
 
-                    {% endfor %}
+                        {% for form in formset %}
 
-                </tbody>
+                        <tr class="product-row">
 
-            </table>
+                            <td>
+                                {{ form.product }}
+                                {{ form.product.errors }}
+                            </td>
+
+                            <td>
+                                {{ form.quantity }}
+                                {{ form.quantity.errors }}
+                                {{ form.non_field_errors }}
+                            </td>
+
+                            <td class="stock">—</td>
+
+                            <td class="price">₹0.00</td>
+
+                            <td class="amount">₹0.00</td>
+
+                            <td>
+                                <button type="button"
+                                        class="remove-btn">
+                                    Remove
+                                </button>
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="billing-add-section">
+
+                <button type="button"
+                        class="billing-add-btn"
+                        id="add-product">
+
+                    + Add Another Product
+
+                </button>
+
+                <small>Maximum 20 items per invoice.</small>
+
+            </div>
 
         </div>
 
-        <button type="button"
-                class="add-btn"
-                id="add-product">
-            + Add Product
-        </button>
+        <p id="warning"
+           class="billing-warning"
+           role="alert"></p>
 
-        <p id="warning" class="error"></p>
+        <!-- Bill Summary -->
 
-        <div class="total">
-            Grand Total:
-            <span id="grand-total">₹0.00</span>
+        <div class="billing-summary">
+
+            <h2>Bill Summary</h2>
+
+            <p>Review your purchase before confirming the sale.</p>
+
+            <div class="billing-summary-grid">
+
+                <div class="billing-stat">
+
+                    <span>Selected Products</span>
+
+                    <strong id="selected-products">0</strong>
+
+                </div>
+
+                <div class="billing-stat">
+
+                    <span>Total Units</span>
+
+                    <strong id="total-units">0</strong>
+
+                </div>
+
+            </div>
+
+            <div class="billing-grand-total">
+
+                <div>
+                    <span>Grand Total</span>
+                    <small>Total payable amount</small>
+                </div>
+
+                <strong id="grand-total">₹0.00</strong>
+
+            </div>
+
+            <div class="billing-note">
+                Stock will be automatically deducted
+                after confirming the sale.
+            </div>
+
+            <div class="billing-actions">
+
+                <a href="{% url 'dashboard' %}"
+                   class="inv-btn inv-secondary">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="inv-btn inv-primary"
+                        id="confirm-sale">
+
+                    Confirm Sale
+
+                </button>
+
+            </div>
+
         </div>
-
-        <button type="submit" id="confirm-sale">
-            Confirm Sale
-        </button>
-
-        <a class="btn" href="{% url 'dashboard' %}">
-            Cancel
-        </a>
-
-        <a class="btn" href="{% url 'invoice_history' %}">
-            Invoice History
-        </a>
 
     </form>
 
 </div>
+
+<!-- Template for dynamically adding products -->
 
 <template id="empty-form">
 
@@ -234,14 +254,20 @@
 
     const addButton = document.getElementById("add-product");
 
+    const selectedProducts = document.getElementById("selected-products");
+
+    const totalUnits = document.getElementById("total-units");
+
 
     function updateBill() {
 
         let total = 0;
+        let units = 0;
         let valid = true;
         let message = "";
 
         const usedStock = {};
+        const selectedIds = new Set();
 
         const productRows = rows.querySelectorAll(".product-row");
 
@@ -263,28 +289,51 @@
             priceCell.textContent = "₹0.00";
             amountCell.textContent = "₹0.00";
 
+            stockCell.classList.remove(
+                "billing-stock-ok",
+                "billing-stock-error"
+            );
+
             if (!product) {
                 valid = false;
                 return;
             }
 
+            selectedIds.add(productId);
+
             const price = Number(product.price);
 
             stockCell.textContent = product.stock;
+
+            stockCell.classList.add("billing-stock-ok");
+
             priceCell.textContent = "₹" + price.toFixed(2);
 
             if (!Number.isInteger(quantity) || quantity < 1) {
+
                 valid = false;
+
                 message = "Enter a valid quantity.";
+
                 return;
+
             }
+
+            units += quantity;
 
             usedStock[productId] =
                 (usedStock[productId] || 0) + quantity;
 
             if (usedStock[productId] > product.stock) {
+
                 valid = false;
+
                 message = "Insufficient stock available!";
+
+                stockCell.classList.remove("billing-stock-ok");
+
+                stockCell.classList.add("billing-stock-error");
+
             }
 
             const amount = price * quantity;
@@ -297,6 +346,10 @@
 
         grandTotal.textContent = "₹" + total.toFixed(2);
 
+        selectedProducts.textContent = selectedIds.size;
+
+        totalUnits.textContent = units;
+
         warning.textContent = message;
 
         confirmButton.disabled =
@@ -305,7 +358,9 @@
         addButton.disabled = productRows.length >= 20;
 
         rows.querySelectorAll(".remove-btn").forEach(button => {
+
             button.disabled = productRows.length <= 1;
+
         });
 
     }

@@ -1,83 +1,167 @@
+
 {% extends "hims/main.html" %}
+{% load static %}
 
 {% block head %}
-<style>
-    body {
-        background-color: #676279;
-    }
-
-    .register-box {
-        background-color: #2B2738;
-        color: white;
-        width: 320px;
-        max-width: 85%;
-        margin: 60px auto;
-        padding: 25px;
-        border-radius: 15px;
-        text-align: center;
-    }
-
-    input {
-        width: 90%;
-        padding: 10px;
-        margin: 8px 0 15px;
-        border-radius: 5px;
-        border: none;
-    }
-
-    button {
-        background-color: #52B2BF;
-        padding: 10px 25px;
-        border: none;
-        border-radius: 8px;
-        cursor: pointer;
-    }
-
-    a {
-        color: white;
-    }
-
-    .error {
-        color: #ff9999;
-    }
-</style>
+<link rel="stylesheet" href="{% static 'hims/css/style.css' %}">
 {% endblock %}
 
 {% block body %}
 
-<div class="register-box">
+<div class="register-layout">
 
-    <h2>Create Account</h2>
+    <!-- Left branding panel -->
+    <div class="register-brand">
 
-    {% if error %}
-        <p class="error">{{ error }}</p>
-    {% endif %}
+        <div>
+            <div class="register-logo">HIMS<span>.</span></div>
+            <div class="register-brand-label">
+                Hardware Inventory Management
+            </div>
+        </div>
 
-    <form method="POST">
-        {% csrf_token %}
+        <div class="register-brand-content">
 
-        <label>Store Name</label>
-        <input type="text" name="store_name"
-               placeholder="Enter store name" required>
+            <h1>Build a smarter<br>business.</h1>
 
-        <label>Email</label>
-        <input type="email" name="email"
-               placeholder="Enter email" required>
+            <p>
+                Start managing your inventory, sales
+                and profits from one place.
+            </p>
 
-        <label>Password</label>
-        <input type="password" name="password"
-               placeholder="Enter password" required>
+            <div class="register-feature">
+                <span>✓</span>
+                Your own private inventory
+            </div>
 
-        <label>Confirm Password</label>
-        <input type="password" name="confirm_password"
-               placeholder="Confirm password" required>
+            <div class="register-feature">
+                <span>✓</span>
+                Effortless billing and invoices
+            </div>
 
-        <button type="submit">Register</button>
-    </form>
+            <div class="register-feature">
+                <span>✓</span>
+                Better business insights
+            </div>
 
-    <p>Already have an account?</p>
-    <a href="{% url 'login' %}">Back to Login</a>
+        </div>
+
+        <div class="register-brand-footer">
+            HIMS · Version 2.0
+        </div>
+
+    </div>
+
+    <!-- Right registration panel -->
+    <div class="register-panel">
+
+        <div class="register-form-box">
+
+            <div class="register-eyebrow">Get started</div>
+
+            <h2>Create your account</h2>
+
+            <p class="register-subtitle">
+                Set up your hardware store.
+            </p>
+
+            {% if error %}
+                <div class="register-error" role="alert">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <div class="register-field">
+                    <label for="store_name">Store name</label>
+                    <input type="text"
+                           id="store_name"
+                           name="store_name"
+                           placeholder="Enter your store name"
+                           autocomplete="organization"
+                           required>
+                </div>
+
+                <div class="register-field">
+                    <label for="email">Email address</label>
+                    <input type="email"
+                           id="email"
+                           name="email"
+                           placeholder="Enter your email"
+                           autocomplete="email"
+                           required>
+                </div>
+
+                <div class="register-field">
+                    <label for="password">Password</label>
+
+                    <div class="register-password">
+                        <input type="password"
+                               id="password"
+                               name="password"
+                               placeholder="Create a password"
+                               autocomplete="new-password"
+                               required>
+
+                        <button type="button"
+                                onclick="toggleRegisterPassword('password', this)">
+                            Show
+                        </button>
+                    </div>
+                </div>
+
+                <div class="register-field">
+                    <label for="confirm_password">
+                        Confirm password
+                    </label>
+
+                    <div class="register-password">
+                        <input type="password"
+                               id="confirm_password"
+                               name="confirm_password"
+                               placeholder="Confirm your password"
+                               autocomplete="new-password"
+                               required>
+
+                        <button type="button"
+                                onclick="toggleRegisterPassword('confirm_password', this)">
+                            Show
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="register-submit">
+                    Create account
+                </button>
+
+            </form>
+
+            <p class="register-bottom">
+                Already have an account?
+                <a href="{% url 'login' %}">Sign in</a>
+            </p>
+
+        </div>
+
+    </div>
 
 </div>
+
+<script>
+    function toggleRegisterPassword(id, button) {
+        const field = document.getElementById(id);
+
+        if (field.type === "password") {
+            field.type = "text";
+            button.textContent = "Hide";
+        } else {
+            field.type = "password";
+            button.textContent = "Show";
+        }
+    }
+</script>
 
 {% endblock %}

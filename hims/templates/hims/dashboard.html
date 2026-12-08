@@ -1,128 +1,232 @@
+
 {% extends "hims/main.html" %}
-{% load static %}
 
-{% block head %}
-<style>
-    body {
-        background-color: #3AAFA9;
-        font-family: Arial, sans-serif;
-    }
-
-    .dashtitle {
-        text-align: center;
-        font-size: 30px;
-        color: white;
-    }
-
-    .welcome {
-        text-align: center;
-        color: #17252A;
-    }
-
-    .dash {
-        display: flex;
-        align-items: center;
-        gap: 25px;
-        padding: 15px;
-        border: 3px solid #17252A;
-        width: 80%;
-        background-color: #BDEDFD;
-        border-radius: 12px;
-        margin: 15px auto;
-        box-sizing: border-box;
-    }
-
-    img {
-        width: 100px;
-        height: 100px;
-        object-fit: contain;
-    }
-
-    .logout {
-        text-align: right;
-        margin: 20px;
-    }
-
-    button {
-        background-color: #17252A;
-        color: white;
-        padding: 10px 25px;
-        border: none;
-        border-radius: 8px;
-        cursor: pointer;
-    }
-</style>
-{% endblock %}
+{% block title %}Dashboard | HIMS{% endblock %}
 
 {% block body %}
 
-<div class="logout">
-    <form method="POST" action="{% url 'logout' %}">
-        {% csrf_token %}
-        <button type="submit">Logout</button>
-    </form>
+<div class="dashboard-heading">
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-subtitle">
+        Monitor and manage your business from one place.
+    </p>
 </div>
 
-<h1 class="dashtitle">
-    Hardware Inventory Management System
-</h1>
+<!-- Welcome banner -->
 
-<h2 class="welcome">
-    Welcome, {{ request.user.first_name }}
-</h2>
+<section class="welcome-banner">
 
-<a href="{% url 'stock' %}"
-   class="dash"
-   style="text-decoration: none; color: inherit;">
+    <span class="welcome-label">STORE OVERVIEW</span>
 
-    <img src="{% static 'hims/images/stockManagement.jpeg' %}"
-         alt="Stock Management">
+    <h2>
+        Welcome back, 
+        {{ request.user.first_name|default:request.user.username }}!
+    </h2>
 
-    <div>
-        <h2>Stock Management</h2>
-        <p>View Products, Edit Prices and Add Stock</p>
+    <p>
+        Here's what's happening with your inventory and sales.
+    </p>
+
+    <a href="{% url 'billing' %}"
+       class="welcome-button">
+        + Create New Bill
+    </a>
+
+</section>
+
+<!-- Live statistics -->
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-icon icon-teal">
+            <svg viewBox="0 0 24 24">
+                <path d="M3 7l9-4 9 4v10l-9 4-9-4z"/>
+                <path d="M3 7l9 4 9-4M12 11v10"/>
+            </svg>
+        </div>
+
+        <div class="stat-label">Total Products</div>
+
+        <div class="stat-value">
+            {{ total_products }}
+        </div>
+
+        <div class="stat-note">
+            Products in inventory
+        </div>
     </div>
 
-</a>
+    <div class="stat-card">
+        <div class="stat-icon icon-orange">
+            <svg viewBox="0 0 24 24">
+                <path d="M12 3L2 21h20z"/>
+                <path d="M12 9v5M12 17h.01"/>
+            </svg>
+        </div>
 
-<a href="{% url 'low_stock' %}"
-   class="dash"
-   style="text-decoration: none; color: inherit;">
+        <div class="stat-label">Low Stock</div>
 
-    <img src="{% static 'hims/images/lowstock.png' %}"
-         alt="Low Stock">
+        <div class="stat-value">
+            {{ low_stock_count }}
+        </div>
 
-    <div>
-        <h2>Low Stock Monitoring</h2>
-        <p>View Low Stock Products and Reorder</p>
+        <div class="stat-note">
+            Products needing attention
+        </div>
     </div>
 
-</a>
-<a href="{% url 'billing' %}"
-   class="dash"
-   style="text-decoration: none; color: inherit;">
+    <div class="stat-card">
+        <div class="stat-icon icon-blue">
+            ₹
+        </div>
 
-    <img src="{% static 'hims/images/billing.png' %}"
-         alt="Billing">
+        <div class="stat-label">Total Revenue</div>
 
-    <div>
-        <h2>Billing & Invoice</h2>
-        <p>Generate Bills and View Invoice History</p>
+        <div class="stat-value">
+            ₹{{ total_revenue|floatformat:"2g" }}
+        </div>
+
+        <div class="stat-note">
+            All-time sales revenue
+        </div>
     </div>
 
-</a>
-<a href="{% url 'profit' %}"
-   class="dash"
-   style="text-decoration: none; color: inherit;">
+    <div class="stat-card">
+        <div class="stat-icon icon-green">
+            <svg viewBox="0 0 24 24">
+                <path d="M3 17l6-6 4 4 8-8"/>
+                <path d="M15 7h6v6"/>
+            </svg>
+        </div>
 
-    <img src="{% static 'hims/images/profit.jpg' %}"
-         alt="Profit Analysis">
+        <div class="stat-label">Gross Profit</div>
 
-    <div>
-        <h2>Profit Analysis</h2>
-        <p>Track Revenue, Purchase Cost and Profit</p>
+        <div class="stat-value">
+            ₹{{ total_profit|floatformat:"2g" }}
+        </div>
+
+        <div class="stat-note">
+            All-time gross profit
+        </div>
     </div>
 
-</a>
+</div>
+
+<!-- Quick actions -->
+
+<h2 class="section-heading">Quick Actions</h2>
+
+<div class="quick-actions">
+
+    <a href="{% url 'add_product' %}"
+       class="ui-btn ui-btn-primary">
+        + Add Product
+    </a>
+
+    <a href="{% url 'billing' %}"
+       class="ui-btn ui-btn-secondary">
+        Create Bill
+    </a>
+
+    <a href="{% url 'invoice_history' %}"
+       class="ui-btn ui-btn-secondary">
+        View Invoices
+    </a>
+
+    <a href="{% url 'profit' %}"
+       class="ui-btn ui-btn-secondary">
+        View Reports
+    </a>
+
+</div>
+
+<!-- Main modules -->
+
+<h2 class="section-heading">Manage Your Business</h2>
+
+<div class="module-grid">
+
+    <a href="{% url 'stock' %}" class="module-card">
+
+        <div class="stat-icon icon-teal">
+            <svg viewBox="0 0 24 24">
+                <path d="M3 7l9-4 9 4v10l-9 4-9-4z"/>
+                <path d="M3 7l9 4 9-4M12 11v10"/>
+            </svg>
+        </div>
+
+        <h3>Stock Management</h3>
+
+        <p>
+            Manage products, update prices and replenish inventory.
+        </p>
+
+        <span class="module-link">Manage stock →</span>
+
+    </a>
+
+    <a href="{% url 'low_stock' %}" class="module-card">
+
+        <div class="stat-icon icon-orange">
+            <svg viewBox="0 0 24 24">
+                <path d="M12 3L2 21h20z"/>
+                <path d="M12 9v5M12 17h.01"/>
+            </svg>
+        </div>
+
+        <h3>Low Stock Monitoring</h3>
+
+        <p>
+            Identify products that need replenishment.
+        </p>
+
+        <span class="module-link">Check stock →</span>
+
+    </a>
+
+    <a href="{% url 'billing' %}" class="module-card">
+
+        <div class="stat-icon icon-blue">
+            <svg viewBox="0 0 24 24">
+                <path d="M5 3h14v18l-3-2-4 2-4-2-3 2z"/>
+                <path d="M8 8h8M8 12h8M8 16h5"/>
+            </svg>
+        </div>
+
+        <h3>Billing & Invoice</h3>
+
+        <p>
+            Create bills and generate customer invoices.
+        </p>
+
+        <span class="module-link">Start billing →</span>
+
+    </a>
+
+    <a href="{% url 'profit' %}" class="module-card">
+
+        <div class="stat-icon icon-green">
+            <svg viewBox="0 0 24 24">
+                <path d="M4 3v17h17"/>
+                <path d="M8 16v-4M13 16V8M18 16V5"/>
+            </svg>
+        </div>
+
+        <h3>Profit Analysis</h3>
+
+        <p>
+            Track revenue, costs and business performance.
+        </p>
+
+        <span class="module-link">View analytics →</span>
+
+    </a>
+
+</div>
+
+<footer class="dashboard-footer">
+    HIMS · Hardware Inventory Management System
+</footer>
 
 {% endblock %}

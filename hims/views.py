@@ -79,9 +79,45 @@ def register_page(request):
         return redirect('login')
 
     return render(request, 'hims/register.html')
+
 @login_required(login_url='login')
 def dashboard_page(request):
-    return render(request, 'hims/dashboard.html')
+
+    products = Product.objects.filter(
+        owner=request.user
+    )
+
+    sales = Sale.objects.filter(
+        invoice__owner=request.user
+    )
+
+    total_products = products.count()
+
+    low_stock_count = products.filter(
+        quantity__lte=F('minimum_stock')
+    ).count()
+
+    total_revenue = sales.aggregate(
+        total=Sum('total_amount')
+    )['total'] or 0
+
+    total_profit = sales.aggregate(
+        total=Sum('profit')
+    )['total'] or 0
+
+    context = {
+        'total_products': total_products,
+        'low_stock_count': low_stock_count,
+        'total_revenue': total_revenue,
+        'total_profit': total_profit,
+    }
+
+    return render(
+        request,
+        'hims/dashboard.html',
+        context
+    )
+
 
 
 @require_POST
@@ -387,17 +423,25 @@ def invoice_history(request):
 
     try:
 
-        if from_date:
-            invoices = invoices.filter(
-                created_at__date__gte=from_date
+        start = date.fromisoformat(from_date) if from_date else None
+        end = date.fromisoformat(to_date) if to_date else None
+
+        if start and end and start > end:
+            raise ValueError(
+                'From Date cannot be after To Date.'
             )
 
-        if to_date:
+        if start:
             invoices = invoices.filter(
-                created_at__date__lte=to_date
+                created_at__date__gte=start
             )
 
-    except ValidationError:
+        if end:
+            invoices = invoices.filter(
+                created_at__date__lte=end
+            )
+
+    except (ValidationError, ValueError):
 
         return render(request, 'hims/invoice_history.html', {
             'invoices': Invoice.objects.none(),

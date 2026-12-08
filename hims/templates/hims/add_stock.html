@@ -1,63 +1,111 @@
+
 {% extends 'hims/main.html' %}
 
 {% block body %}
 
-<style>
-    .stock-box {
-        max-width: 450px;
-        margin: 50px auto;
-        padding: 30px;
-        background: white;
-        color: #333;
-        border-radius: 12px;
-        text-align: center;
-        font-family: Arial, sans-serif;
-    }
+<div class="restock-page">
 
-    .stock-box input {
-        padding: 10px;
-        width: 80%;
-        margin: 10px;
-        border: 1px solid #ccc;
-        border-radius: 5px;
-    }
+    <a href="{% url 'stock' %}" class="restock-back">
+        ← Back to Stock Management
+    </a>
 
-    .stock-box button {
-        background: #17252a;
-        color: white;
-        padding: 12px 25px;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
-    }
+    <div class="restock-heading">
+        <h1>Restock Product</h1>
+        <p>Replenish the available quantity of your product.</p>
+    </div>
 
-    .stock-box a {
-        color: #17252a;
-        text-decoration: none;
-    }
-</style>
+    <div class="restock-card">
 
-<div class="stock-box">
+        <div class="restock-card-header">
 
-    <h1>Add Stock</h1>
+            <div class="restock-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="3"/>
+                    <path d="M12 8v8M8 12h8"/>
+                </svg>
+            </div>
 
-    <h2>{{ product.name }}</h2>
+            <div>
+                <h2>{{ product.name }}</h2>
+                <p>{{ product.category }}</p>
+            </div>
 
-    <p>Current Stock: {{ product.quantity }}</p>
+        </div>
 
-    <form method="POST">
+        <div class="restock-content">
 
-        {% csrf_token %}
+            <div class="restock-summary">
 
-        {{ form.as_p }}
+                <div class="restock-stat">
+                    <span>Current Stock</span>
+                    <strong>{{ product.quantity }}</strong>
+                    <small>Available units</small>
+                </div>
 
-        <button type="submit">Update Stock</button>
+                <div class="restock-stat">
+                    <span>Minimum Stock</span>
+                    <strong>{{ product.minimum_stock }}</strong>
+                    <small>Restock threshold</small>
+                </div>
 
-    </form>
+            </div>
 
-    <br>
+            {% if product.quantity <= product.minimum_stock %}
+                <div class="restock-warning">
+                    ⚠ This product requires replenishment.
+                </div>
+            {% endif %}
 
-    <a href="{% url 'stock' %}">Back to Stock</a>
+            <form method="POST" class="restock-form">
+
+                {% csrf_token %}
+
+                {{ form.non_field_errors }}
+
+                {% for field in form %}
+                    <div class="restock-field">
+
+                        <label for="{{ field.id_for_label }}">
+                            Quantity to Add
+                        </label>
+
+                        {{ field }}
+
+                        {{ field.errors }}
+
+                        <small>
+                            Enter the number of new units received.
+                        </small>
+
+                    </div>
+                {% endfor %}
+
+                <div class="restock-info">
+                    ⓘ The entered quantity will be added to the
+                    existing stock automatically.
+                </div>
+
+                <div class="restock-actions">
+
+                    <a href="{% url 'stock' %}"
+                       class="restock-cancel">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="restock-submit">
+                        + Update Stock
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
 
 </div>
 

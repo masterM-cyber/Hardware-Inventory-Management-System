@@ -1,163 +1,232 @@
+
 {% extends "hims/main.html" %}
-
-{% block head %}
-
-<style>
-
-    body {
-        font-family: Arial, sans-serif;
-        background: #3AAFA9;
-        padding: 30px;
-        margin: 0;
-    }
-
-    h1 {
-        text-align: center;
-        color: #17252A;
-    }
-
-    .summary {
-        background: white;
-        padding: 20px;
-        border-radius: 10px;
-        margin: 25px auto;
-        text-align: center;
-        max-width: 450px;
-    }
-
-    .summary p {
-        font-size: 18px;
-        color: #17252A;
-    }
-
-    .summary h2 {
-        color: #C0392B;
-        font-size: 36px;
-        margin: 10px;
-    }
-
-    .table-container {
-        overflow-x: auto;
-        border-radius: 10px;
-    }
-
-    table {
-        width: 100%;
-        border-collapse: collapse;
-        background: white;
-    }
-
-    th, td {
-        padding: 15px;
-        border: 1px solid #ddd;
-        text-align: center;
-    }
-
-    th {
-        background: #17252A;
-        color: white;
-    }
-
-    .low-stock {
-        background: #FDECEC;
-    }
-
-    .quantity {
-        color: #C0392B;
-        font-weight: bold;
-    }
-
-    .btn {
-        background: #17252A;
-        color: white;
-        padding: 10px 15px;
-        border-radius: 6px;
-        text-decoration: none;
-        display: inline-block;
-        transition: 0.2s;
-    }
-
-    .btn:hover {
-        background: #287D7A;
-    }
-
-    .empty {
-        color: green;
-        font-weight: bold;
-        padding: 25px;
-    }
-
-</style>
-
-{% endblock %}
-
 
 {% block body %}
 
-<a href="{% url 'dashboard' %}" class="btn">
-    Back to Dashboard
-</a>
+<div class="ls-page">
 
-<h1>Low Stock Monitoring</h1>
+    <div class="ls-header">
+        <div>
+            <h1>Low Stock Monitoring</h1>
+            <p>Monitor inventory levels and replenish products before they run out.</p>
+        </div>
 
-<div class="summary">
+        <a href="{% url 'stock' %}" class="ls-secondary-btn">
+            View All Products
+        </a>
+    </div>
 
-    <p>Products Requiring Restocking</p>
+    <!-- Summary cards -->
 
-    <h2>{{ total_low_stock }}</h2>
+    <div class="ls-summary-grid">
+
+        <div class="ls-summary-card">
+
+            <div class="ls-icon ls-warning-icon">
+                &#9888;
+            </div>
+
+            <p>Products Requiring Attention</p>
+
+            <h2>{{ total_low_stock }}</h2>
+
+            <small>Products at or below minimum stock</small>
+
+        </div>
+
+        <div class="ls-summary-card">
+
+            <div class="ls-icon ls-danger-icon">
+                &#9633;
+            </div>
+
+            <p>Out of Stock</p>
+
+            <h2 id="out-of-stock-count">0</h2>
+
+            <small>Products requiring immediate attention</small>
+
+        </div>
+
+    </div>
+
+    <!-- Low stock table -->
+
+    <div class="ls-table-card">
+
+        <div class="ls-table-header">
+            <h3>Products Requiring Attention</h3>
+            <p>Review stock levels and replenish your inventory.</p>
+        </div>
+
+        <div class="ls-table-wrapper">
+
+            <table class="ls-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Product Name</th>
+                        <th>Category</th>
+                        <th>Stock Level</th>
+                        <th>Minimum Stock</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for product in products %}
+
+                    <tr data-quantity="{{ product.quantity }}">
+
+                        <td class="ls-muted">
+                            #{{ product.id }}
+                        </td>
+
+                        <td class="ls-product-name">
+                            {{ product.name }}
+                        </td>
+
+                        <td>
+                            <span class="ls-category">
+                                {{ product.category }}
+                            </span>
+                        </td>
+
+                        <td>
+
+                            <div class="ls-stock-level">
+
+                                <span>
+                                    {{ product.quantity }} / {{ product.minimum_stock }} units
+                                </span>
+
+                                <div class="ls-progress-track">
+
+                                    <div
+                                        class="ls-progress-fill {% if product.quantity == 0 %}ls-progress-danger{% endif %}"
+                                        data-current="{{ product.quantity }}"
+                                        data-minimum="{{ product.minimum_stock }}">
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+                        <td>{{ product.minimum_stock }}</td>
+
+                        <td>
+
+                            {% if product.quantity == 0 %}
+
+                                <span class="ls-status ls-out">
+                                    ● Out of Stock
+                                </span>
+
+                            {% else %}
+
+                                <span class="ls-status ls-low">
+                                    ● Low Stock
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            <a href="{% url 'add_stock' product.id %}"
+                               class="ls-restock-btn">
+                                + Restock
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="7">
+
+                            <div class="ls-empty">
+
+                                <div class="ls-empty-icon">✓</div>
+
+                                <h3>You're all stocked up!</h3>
+
+                                <p>All products currently have sufficient stock.</p>
+
+                                <a href="{% url 'stock' %}"
+                                   class="ls-secondary-btn">
+                                    View Inventory
+                                </a>
+
+                            </div>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="ls-table-footer">
+            Showing {{ total_low_stock }} product{{ total_low_stock|pluralize }} requiring attention
+        </div>
+
+    </div>
 
 </div>
 
-<div class="table-container">
+<script>
 
-    <table>
+    // Count out-of-stock products
 
-        <tr>
-            <th>ID</th>
-            <th>Product Name</th>
-            <th>Category</th>
-            <th>Current Quantity</th>
-            <th>Minimum Stock</th>
-            <th>Action</th>
-        </tr>
+    const stockRows = document.querySelectorAll(
+        ".ls-table tbody tr[data-quantity]"
+    );
 
-        {% for product in products %}
+    let outOfStock = 0;
 
-        <tr class="low-stock">
+    stockRows.forEach(function(row) {
 
-            <td>{{ product.id }}</td>
+        if (Number(row.dataset.quantity) === 0) {
+            outOfStock++;
+        }
 
-            <td>{{ product.name }}</td>
+    });
 
-            <td>{{ product.category }}</td>
+    document.getElementById("out-of-stock-count")
+        .textContent = outOfStock;
 
-            <td class="quantity">
-                {{ product.quantity }}
-            </td>
 
-            <td>{{ product.minimum_stock }}</td>
+    // Calculate stock level progress bars
 
-            <td>
-                <a href="{% url 'add_stock' product.id %}"
-                   class="btn">
-                    + Stock
-                </a>
-            </td>
+    document.querySelectorAll(".ls-progress-fill")
+        .forEach(function(bar) {
 
-        </tr>
+            const current = Number(bar.dataset.current);
+            const minimum = Number(bar.dataset.minimum);
 
-        {% empty %}
+            let percentage = minimum > 0
+                ? (current / minimum) * 100
+                : 0;
 
-        <tr>
-            <td colspan="6" class="empty">
-                All products have sufficient stock!
-            </td>
-        </tr>
+            percentage = Math.max(
+                0, Math.min(100, percentage)
+            );
 
-        {% endfor %}
+            bar.style.width = percentage + "%";
 
-    </table>
+        });
 
-</div>
+</script>
 
 {% endblock %}

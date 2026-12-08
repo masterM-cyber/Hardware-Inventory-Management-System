@@ -1,189 +1,267 @@
+
 {% extends "hims/main.html" %}
-
-{% block head %}
-
-<style>
-    body {
-        background-color: #3AAFA9;
-        font-family: Arial, sans-serif;
-    }
-
-    .invoice {
-        max-width: 800px;
-        margin: 40px auto;
-        padding: 35px;
-        background: white;
-        border-radius: 12px;
-    }
-
-    h1, h2 {
-        text-align: center;
-        color: #17252A;
-    }
-
-    .details {
-        margin: 25px 0;
-        line-height: 1.8;
-    }
-
-    table {
-        width: 100%;
-        border-collapse: collapse;
-        margin: 25px 0;
-    }
-
-    th, td {
-        padding: 12px;
-        border: 1px solid #ccc;
-        text-align: center;
-    }
-
-    th {
-        background-color: #17252A;
-        color: white;
-    }
-
-    .total {
-        text-align: right;
-        font-size: 25px;
-        font-weight: bold;
-        color: green;
-    }
-
-    .thank-you {
-        text-align: center;
-        margin-top: 35px;
-        color: #555;
-    }
-
-    .actions {
-        text-align: center;
-        margin-top: 25px;
-    }
-
-    button, .btn {
-        display: inline-block;
-        padding: 12px 20px;
-        background-color: #17252A;
-        color: white;
-        border: none;
-        border-radius: 6px;
-        text-decoration: none;
-        cursor: pointer;
-        margin: 5px;
-    }
-
-    @media print {
-
-        body {
-            background: white;
-        }
-
-        .invoice {
-            margin: 0;
-            padding: 10px;
-        }
-
-        .actions {
-            display: none;
-        }
-
-        th {
-            background: white;
-            color: black;
-        }
-    }
-</style>
-
-{% endblock %}
 
 {% block body %}
 
-<div class="invoice">
+<div class="receipt-page">
 
-    <h1>{{ request.user.first_name|default:"Hardware Store" }}</h1>
+    <!-- Page heading -->
 
-    <h2>Sales Invoice</h2>
+    <div class="receipt-heading">
 
-    <hr>
+        <div>
+            <h1>Invoice Details</h1>
+            <p>View and print your sales invoice.</p>
+        </div>
 
-    <div class="details">
+        <button type="button"
+                class="receipt-btn receipt-primary"
+                onclick="window.print()">
 
-        <strong>Invoice Number:</strong>
-        #{{ invoice.id }}
+            <svg width="18" height="18"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
 
-        <br>
+                <path d="M6 9V3h12v6"/>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                <rect x="6" y="14" width="12" height="8"/>
 
-        <strong>Date:</strong>
-        {{ invoice.created_at|date:"d M Y" }}
+            </svg>
 
-        <br>
+            Print Invoice
 
-        <strong>Time:</strong>
-        {{ invoice.created_at|date:"h:i A" }}
+        </button>
 
     </div>
 
-    <table>
+    <!-- Invoice document -->
 
-        <thead>
-            <tr>
-                <th>Sl. No.</th>
-                <th>Product</th>
-                <th>Quantity</th>
-                <th>Unit Price</th>
-                <th>Amount</th>
-            </tr>
-        </thead>
+    <div class="receipt-document" id="printable-invoice">
 
-        <tbody>
+        <div class="receipt-top">
 
-            {% for item in items %}
+            <div class="receipt-brand">
 
-            <tr>
-                <td>{{ forloop.counter }}</td>
-                <td>{{ item.product.name }}</td>
-                <td>{{ item.quantity }}</td>
-                <td>₹{{ item.selling_price|floatformat:2 }}</td>
-                <td>₹{{ item.total_amount|floatformat:2 }}</td>
-            </tr>
+                <div class="receipt-logo">
 
-            {% endfor %}
+                    <svg width="28" height="28"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
 
-        </tbody>
+                        <path d="M3 9l9-6 9 6v12H3z"/>
+                        <path d="M9 21v-8h6v8"/>
 
-    </table>
+                    </svg>
 
-    <p class="total">
-        Grand Total: ₹{{ invoice.total_amount|floatformat:2 }}
-    </p>
+                </div>
 
-    <hr>
+                <div>
 
-    <p class="thank-you">
-        Thank you for your purchase!
-    </p>
+                    <h2>
+                        {{ request.user.first_name|default:"Hardware Store" }}
+                    </h2>
 
-    <div class="actions">
+                    <p>Hardware Inventory Management System</p>
 
-        <button onclick="window.print()">
-            Print Invoice
-        </button>
+                </div>
 
-        <a class="btn" href="{% url 'billing' %}">
-            New Bill
+            </div>
+
+            <div class="receipt-title">
+
+                <h2>INVOICE</h2>
+
+                <span>#INV-{{ invoice.id|stringformat:"04d" }}</span>
+
+            </div>
+
+        </div>
+
+        <!-- Invoice information -->
+
+        <div class="receipt-info">
+
+            <div class="receipt-info-item">
+
+                <span>Invoice Number</span>
+
+                <strong>#{{ invoice.id }}</strong>
+
+            </div>
+
+            <div class="receipt-info-item">
+
+                <span>Invoice Date</span>
+
+                <strong>
+                    {{ invoice.created_at|date:"d M Y" }}
+                </strong>
+
+            </div>
+
+            <div class="receipt-info-item">
+
+                <span>Invoice Time</span>
+
+                <strong>
+                    {{ invoice.created_at|date:"h:i A" }}
+                </strong>
+
+            </div>
+
+        </div>
+
+        <!-- Purchased products -->
+
+        <div class="receipt-items-heading">
+            <h3>Purchased Items</h3>
+        </div>
+
+        <div class="receipt-table-wrapper">
+
+            <table class="receipt-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Sl. No.</th>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Unit Price</th>
+                        <th>Amount</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for item in items %}
+
+                    <tr>
+
+                        <td>{{ forloop.counter }}</td>
+
+                        <td class="receipt-product-name">
+                            {{ item.product.name }}
+                        </td>
+
+                        <td class="receipt-quantity">
+                            {{ item.quantity }}
+                        </td>
+
+                        <td>
+                            ₹{{ item.selling_price|floatformat:2 }}
+                        </td>
+
+                        <td class="receipt-amount">
+                            ₹{{ item.total_amount|floatformat:2 }}
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- Invoice summary -->
+
+        <div class="receipt-summary">
+
+            <div class="receipt-summary-row">
+
+                <span>Line Items</span>
+
+                <strong>{{ items|length }}</strong>
+
+            </div>
+
+            <div class="receipt-summary-row">
+
+                <span>Total Units</span>
+
+                <strong id="receipt-total-units">—</strong>
+
+            </div>
+
+            <div class="receipt-grand-total">
+
+                <span>Grand Total</span>
+
+                <strong>
+                    ₹{{ invoice.total_amount|floatformat:2 }}
+                </strong>
+
+            </div>
+
+        </div>
+
+        <!-- Invoice footer -->
+
+        <div class="receipt-footer">
+
+            <h3>Thank you for your purchase!</h3>
+
+            <p>We appreciate your business.</p>
+
+            <small>
+                This is a computer-generated sales invoice.
+            </small>
+
+        </div>
+
+    </div>
+
+    <!-- Navigation actions -->
+
+    <div class="receipt-actions">
+
+        <a href="{% url 'dashboard' %}"
+           class="receipt-btn receipt-secondary">
+            Dashboard
         </a>
 
-        <a class="btn" href="{% url 'invoice_history' %}">
+        <a href="{% url 'invoice_history' %}"
+           class="receipt-btn receipt-secondary">
             Invoice History
         </a>
 
-        <a class="btn" href="{% url 'dashboard' %}">
-            Dashboard
+        <a href="{% url 'billing' %}"
+           class="receipt-btn receipt-primary">
+            + Create New Bill
         </a>
 
     </div>
 
 </div>
+
+<script>
+
+    // Calculate total purchased units
+
+    let receiptTotalUnits = 0;
+
+    document.querySelectorAll(".receipt-quantity")
+        .forEach(function(cell) {
+
+            receiptTotalUnits += Number(cell.textContent.trim());
+
+        });
+
+    document.getElementById("receipt-total-units")
+        .textContent = receiptTotalUnits;
+
+</script>
 
 {% endblock %}

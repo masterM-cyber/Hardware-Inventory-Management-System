@@ -423,17 +423,25 @@ def invoice_history(request):
 
     try:
 
-        if from_date:
-            invoices = invoices.filter(
-                created_at__date__gte=from_date
+        start = date.fromisoformat(from_date) if from_date else None
+        end = date.fromisoformat(to_date) if to_date else None
+
+        if start and end and start > end:
+            raise ValueError(
+                'From Date cannot be after To Date.'
             )
 
-        if to_date:
+        if start:
             invoices = invoices.filter(
-                created_at__date__lte=to_date
+                created_at__date__gte=start
             )
 
-    except ValidationError:
+        if end:
+            invoices = invoices.filter(
+                created_at__date__lte=end
+            )
+
+    except (ValidationError, ValueError):
 
         return render(request, 'hims/invoice_history.html', {
             'invoices': Invoice.objects.none(),

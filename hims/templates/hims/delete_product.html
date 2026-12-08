@@ -1,101 +1,111 @@
+
 {% extends "hims/main.html" %}
-
-{% block head %}
-
-<style>
-    body {
-        background-color: #3AAFA9;
-        font-family: Arial, sans-serif;
-    }
-
-    .container {
-        max-width: 500px;
-        margin: 80px auto;
-        padding: 35px;
-        background: white;
-        border-radius: 12px;
-        text-align: center;
-    }
-
-    h1 {
-        color: #C0392B;
-    }
-
-    p {
-        color: #17252A;
-        line-height: 1.6;
-    }
-
-    .error {
-        background-color: #FDECEC;
-        color: #C0392B;
-        padding: 15px;
-        border: 1px solid #E6B0AA;
-        border-radius: 6px;
-        margin: 20px 0;
-    }
-
-    button, .btn {
-        display: inline-block;
-        padding: 12px 20px;
-        border: none;
-        border-radius: 6px;
-        color: white;
-        text-decoration: none;
-        cursor: pointer;
-        margin: 5px;
-    }
-
-    .delete-btn {
-        background-color: #C0392B;
-    }
-
-    .btn {
-        background-color: #17252A;
-    }
-</style>
-
-{% endblock %}
 
 {% block body %}
 
-<div class="container">
+<div class="delete-page">
 
-    <h1>Delete Product</h1>
+    <a href="{% url 'stock' %}" class="delete-back">
+        ← Back to Stock Management
+    </a>
 
-    {% if error %}
+    <div class="delete-heading">
+        <h1>Delete Product</h1>
+        <p>Remove a product from your store inventory.</p>
+    </div>
 
-        <div class="error">
-            {{ error }}
+    <div class="delete-card">
+
+        <div class="delete-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round"
+                 stroke-linejoin="round">
+                <path d="M3 6h18"/>
+                <path d="M19 6v14H5V6"/>
+                <path d="M9 6V3h6v3"/>
+                <path d="M10 10v6M14 10v6"/>
+            </svg>
         </div>
 
-        <a class="btn" href="{% url 'stock' %}">
-            Back to Stock
-        </a>
+        {% if error %}
 
-    {% else %}
+            <h2>Unable to Delete Product</h2>
 
-        <p>Are you sure you want to delete</p>
+            <p>This product could not be removed.</p>
 
-        <h2>{{ product.name }}?</h2>
+            <div class="delete-error">
+                {{ error }}
+            </div>
 
-        <p>This action cannot be undone.</p>
+            <div class="delete-actions">
+                <a href="{% url 'stock' %}"
+                   class="delete-cancel">
+                    Back to Stock Management
+                </a>
+            </div>
 
-        <form method="POST">
+        {% else %}
 
-            {% csrf_token %}
+            <h2>Are you sure?</h2>
 
-            <button type="submit" class="delete-btn">
-                Confirm Delete
-            </button>
+            <p>
+                You are about to permanently delete
+                the following product.
+            </p>
 
-            <a class="btn" href="{% url 'stock' %}">
-                Cancel
-            </a>
+            <div class="delete-product-details">
 
-        </form>
+                <div class="delete-detail">
+                    <span>Product Name</span>
+                    <strong>{{ product.name }}</strong>
+                </div>
 
-    {% endif %}
+                <div class="delete-detail">
+                    <span>Category</span>
+                    <strong>{{ product.category }}</strong>
+                </div>
+
+                <div class="delete-detail">
+                    <span>Current Stock</span>
+                    <strong>{{ product.quantity }} units</strong>
+                </div>
+
+            </div>
+
+            <div class="delete-warning">
+                <strong>⚠ Permanent action</strong>
+
+                <p>
+                    This action cannot be undone.
+                    The product will be permanently removed
+                    from your inventory if deletion is allowed.
+                </p>
+            </div>
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <div class="delete-actions">
+
+                    <a href="{% url 'stock' %}"
+                       class="delete-cancel">
+                        Cancel
+                    </a>
+
+                    <button type="submit"
+                            class="delete-confirm">
+                        Delete Product
+                    </button>
+
+                </div>
+
+            </form>
+
+        {% endif %}
+
+    </div>
 
 </div>
 
